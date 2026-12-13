@@ -28,13 +28,13 @@
             :smoke   {:extra-paths ["examples"] :main-opts ["-m" "glimmer-bui.smoke"]}}
 
   :tasks {:requires ([babashka.fs :as fs])
-          :init (def mac? (boolean (re-find #"^Mac" (System/getProperty "os.name"))))
+          :init (def mac? (boolean (re-find (re-pattern "^Mac") (System/getProperty "os.name"))))
 
           native {:doc "link BUI's static archives from $BUI_HOME into lib/libbui"
                   :task (let [bui  (or (System/getenv "BUI_HOME")
                                        (str (System/getProperty "user.home") "/src/bui-src"))
                               lib  (str "lib/libbui." (if mac? "dylib" "so"))
-                              arcs (mapv #(str bui "/build/" % "/libbui_" % ".a")
+                              arcs (mapv (fn [a] (str bui "/build/" a "/libbui_" a ".a"))
                                          ["kit" "gpu" "core"])]
                           (cond
                             (and (fs/exists? lib) (empty? (fs/modified-since lib arcs)))
@@ -51,7 +51,7 @@
                                        (concat
                                         ["c++" "-shared" "-o" lib]
                                         (if mac?
-                                          (concat (mapcat #(vector "-force_load" %) arcs)
+                                          (concat (mapcat (fn [a] (vector "-force_load" a)) arcs)
                                                   ["-framework" "Cocoa" "-framework" "IOKit"
                                                    "-framework" "CoreVideo" "-framework" "AVFoundation"
                                                    "-framework" "CoreMedia"])
