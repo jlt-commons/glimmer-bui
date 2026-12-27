@@ -1,11 +1,21 @@
-name: tests
+name: ci
+
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+    inputs:
+      jolt-version:
+        description: "jolt version to install (blank = v0.8.37; 'nightly' for main)"
+        required: false
+        default: ""
+
 env:
+  JOLT_VERSION: ${{ inputs.jolt-version || 'v0.8.37' }}
   # the BUI commit glimmer-bui is tested against
   BUI_REF: 79be8e30bbbc28c8224274d342081e8f522d34cf
+
 jobs:
   test:
     strategy:
@@ -44,6 +54,10 @@ jobs:
           cmake --build bui/build --parallel 4
       - id: jolt
         uses: jlt-commons/setup-jolt@v1.0.2
+        with:
+          version: ${{ env.JOLT_VERSION }}
+      - name: Version
+        run: jolt --version
       - uses: actions/cache@v6
         with:
           path: |
